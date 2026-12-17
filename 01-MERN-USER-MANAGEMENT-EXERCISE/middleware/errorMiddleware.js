@@ -1,0 +1,44 @@
+const notFound = (_req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
+};
+
+const errorMiddleware = (err, _req, res, _next) => {
+  if (err.name === "ValidationError") {
+    const errors = Object.values(err.errors).map((e) => e.message);
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors,
+    });
+  }
+
+  if (err.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: "Email already exists",
+    });
+  }
+
+  if (err.name === "CastError") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid user id",
+    });
+  }
+
+  const statusCode = err.statusCode || 500;
+  const response = {
+    success: false,
+    message: err.statusCode ? err.message : "Internal server error",
+  };
+  if (err.errors) {
+    response.errors = err.errors;
+  }
+
+  return res.status(statusCode).json(response);
+};
+
+module.exports = { notFound, errorMiddleware };

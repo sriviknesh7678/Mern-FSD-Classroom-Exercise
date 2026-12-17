@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "MERN-FSD Request Workflow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "draftId", "value": "" },
+    { "key": "discardDraftId", "value": "" }
+  ],
+  "item": [
+    { "name": "01 - Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    {
+      "name": "02a - Register USER A",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Arun Kumar\",\n  \"email\": \"arun@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "02b - Login USER A",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"arun@example.com\",\n  \"password\": \"Secure@123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "03 - Create Draft (USER A)",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["const j = pm.response.json(); if(j.data?._id) pm.collectionVariables.set('draftId', j.data._id);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\",\n  \"status\": \"APPROVED\"\n}" },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    { "name": "06 - My Requests (includes DRAFT)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/my" } },
+    {
+      "name": "10 - Edit Draft (USER A)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"amount\": 2000000\n}" },
+        "url": "{{baseUrl}}/api/requests/{{draftId}}"
+      }
+    },
+    { "name": "13 - Submit Draft (USER A)", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/requests/{{draftId}}/submit" } },
+    { "name": "14 - Submit Again (409)", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/requests/{{draftId}}/submit" } },
+    {
+      "name": "26a - Create Second Draft to Discard",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["const j = pm.response.json(); if(j.data?._id) pm.collectionVariables.set('discardDraftId', j.data._id);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"loanType\": \"VEHICLE\",\n  \"amount\": 500000,\n  \"tenureMonths\": 48,\n  \"purpose\": \"Buying a compact family sedan car\"\n}" },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    { "name": "26b - Discard Draft (soft delete)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/requests/{{discardDraftId}}" } },
+    { "name": "27 - Get Discarded Draft (404)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/{{discardDraftId}}" } },
+    {
+      "name": "21a - Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@12345\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    { "name": "17 - All Requests as ADMIN (no drafts)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" } },
+    {
+      "name": "21b - Approve Request as ADMIN",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"APPROVED\",\n  \"remarks\": \"Documents verified\"\n}" },
+        "url": "{{baseUrl}}/api/requests/{{draftId}}/status"
+      }
+    },
+    { "name": "30 - Unknown Route (404)", "request": { "method": "GET", "url": "{{baseUrl}}/api/abc" } }
+  ]
+}
