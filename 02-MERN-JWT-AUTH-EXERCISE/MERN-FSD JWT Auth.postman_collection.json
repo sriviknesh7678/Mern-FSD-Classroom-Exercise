@@ -1,0 +1,165 @@
+{
+  "info": {
+    "name": "MERN-FSD JWT Auth",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "userId", "value": "" },
+    { "key": "otherUserId", "value": "" }
+  ],
+  "item": [
+    { "name": "01 - Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    {
+      "name": "02 - Register Valid User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data._id) { pm.collectionVariables.set('userId', json.data._id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Arun Kumar\",\n  \"email\": \"arun@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "03 - Register with role ADMIN in body (ignored)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data._id) { pm.collectionVariables.set('otherUserId', json.data._id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Priya Nair\",\n  \"email\": \"priya@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 26,\n  \"role\": \"ADMIN\"\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "04 - Register Invalid Email",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bad Email\",\n  \"email\": \"arun@\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "05 - Register Weak Password",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Weak Pass\",\n  \"email\": \"weak@example.com\",\n  \"password\": \"weak\",\n  \"age\": 24\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "06 - Register Age 17",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Minor\",\n  \"email\": \"minor@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 17\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "07 - Register Duplicate Email",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Arun Duplicate\",\n  \"email\": \"arun@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "08 - Login Without Password",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"arun@example.com\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "09 - Login Unknown Email",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"unknown@example.com\",\n  \"password\": \"Secure@123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "10 - Login Wrong Password",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"arun@example.com\",\n  \"password\": \"Wrong@123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "11 - Login Valid USER",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"arun@example.com\",\n  \"password\": \"Secure@123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    { "name": "13 - Get Current User", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" } },
+    { "name": "17 - USER Gets All Users (403)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users" } },
+    { "name": "18 - USER Gets Own Profile (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" } },
+    { "name": "19 - USER Gets Another Profile (403)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{otherUserId}}" } },
+    {
+      "name": "20 - USER Updates Own Age (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"age\": 25\n}" },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "21 - USER Sends Role in PATCH (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"role\": \"ADMIN\"\n}" },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    { "name": "23 - USER Deletes Own Account (403)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{userId}}" } },
+    {
+      "name": "24 - Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@12345\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    { "name": "25 - ADMIN Gets All Users (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users" } },
+    { "name": "26 - ADMIN Gets Any User (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" } },
+    { "name": "33 - Malformed Id (400)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/123" } },
+    { "name": "34 - Valid Id Not in DB (404)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/000000000000000000000000" } },
+    { "name": "35 - ADMIN Deletes User (200)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{otherUserId}}" } },
+    { "name": "37 - Logout (200)", "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" } },
+    { "name": "40 - Unknown Route (404)", "request": { "method": "GET", "url": "{{baseUrl}}/api/abc" } }
+  ]
+}

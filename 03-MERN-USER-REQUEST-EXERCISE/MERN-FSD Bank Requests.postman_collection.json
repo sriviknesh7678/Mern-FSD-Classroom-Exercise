@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "MERN-FSD Bank Requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "userAId", "value": "" },
+    { "key": "userBId", "value": "" },
+    { "key": "adminId", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "request2Id", "value": "" }
+  ],
+  "item": [
+    { "name": "01 - Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    {
+      "name": "02 - Login as ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["const j = pm.response.json(); if(j.data?._id) pm.collectionVariables.set('adminId', j.data._id);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@12345\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "03a - Register USER A",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["const j = pm.response.json(); if(j.data?._id) pm.collectionVariables.set('userAId', j.data._id);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Arun Kumar\",\n  \"email\": \"arun@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "03b - Register USER B",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["const j = pm.response.json(); if(j.data?._id) pm.collectionVariables.set('userBId', j.data._id);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bala Krishnan\",\n  \"email\": \"bala@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 28\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "03c - Login as USER A",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"arun@example.com\",\n  \"password\": \"Secure@123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "04 - Create Request Valid (USER A)",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["const j = pm.response.json(); if(j.data?._id) pm.collectionVariables.set('requestId', j.data._id);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}" },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    {
+      "name": "05 - Create Request With Ignored Extra Keys",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["const j = pm.response.json(); if(j.data?._id) pm.collectionVariables.set('request2Id', j.data._id);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"loanType\": \"EDUCATION\",\n  \"amount\": 500000,\n  \"tenureMonths\": 36,\n  \"purpose\": \"Postgraduate university tuition fee payment\",\n  \"user\": \"{{userBId}}\",\n  \"status\": \"APPROVED\",\n  \"reviewedBy\": \"{{adminId}}\"\n}" },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    {
+      "name": "08 - Create Request Invalid Values (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"loanType\": \"CAR\",\n  \"amount\": 5000,\n  \"tenureMonths\": 12.5,\n  \"purpose\": \"short\"\n}" },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    { "name": "10 - My Requests (USER A)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/my" } },
+    { "name": "12 - All Requests as USER (403)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" } },
+    { "name": "14 - Get One Request as Owner (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/{{requestId}}" } },
+    { "name": "17 - Malformed Request Id (400)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/123" } },
+    { "name": "18 - Not Found Request Id (404)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/000000000000000000000000" } },
+    {
+      "name": "19 - Edit Amount Owner PENDING (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"amount\": 2000000,\n  \"tenureMonths\": 180\n}" },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "20 - Edit With Disallowed Key (400)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"APPROVED\"\n}" },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "21 - Edit With Empty Body (400)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}"
+      }
+    },
+    { "name": "25 - Cancel Request Owner PENDING (200)", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/requests/{{request2Id}}/cancel" } },
+    { "name": "26 - Cancel Cancelled Request (409)", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/requests/{{request2Id}}/cancel" } },
+    {
+      "name": "27 - Decide as USER (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"APPROVED\"\n}" },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/status"
+      }
+    },
+    {
+      "name": "30 - Approve as ADMIN (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"APPROVED\",\n  \"remarks\": \"Documents verified\"\n}" },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/status"
+      }
+    },
+    { "name": "34 - All Users as ADMIN (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users" } },
+    { "name": "36 - Requests of One User as ADMIN (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userAId}}/requests" } },
+    { "name": "37 - Delete Request Route Does Not Exist (404)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/requests/{{requestId}}" } },
+    { "name": "38 - Delete USER A Cascade (200)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{userAId}}" } },
+    { "name": "40 - Delete ADMIN Account (403)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{adminId}}" } }
+  ]
+}
